@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.chaiyuqing.dao.OrderMapper">
+
+    <!-- 查询所有 -->
+    <select id="getAllOrders" resultType="com.chaiyuqing.pojo.Order">
+        select * from `order`
+    </select>
+
+    <select id="queryOrders" resultType="com.chaiyuqing.pojo.Order">
+        select *
+        from `order`
+        <where>
+            <if test="orderId != null">
+                and order_id = #{orderId}
+            </if>
+            <if test="orderNumber != null and orderNumber != ''">
+                and order_number = #{orderNumber}
+            </if>
+            <if test="customerName != null and customerName != ''">
+                and customer_name like concat('%', #{customerName}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+            <if test="startDate != null and startDate != ''">
+                and date(order_date) &gt;= #{startDate}
+            </if>
+            <if test="endDate != null and endDate != ''">
+                and date(order_date) &lt;= #{endDate}
+            </if>
+        </where>
+        order by created_time desc, order_id desc
+    </select>
+
+    <!-- 根据ID查询 -->
+    <select id="getOrderById" parameterType="int" resultType="com.chaiyuqing.pojo.Order">
+        select * from `order` where order_id = #{orderId}
+    </select>
+
+    <select id="getOrderByOrderNumber" parameterType="string" resultType="com.chaiyuqing.pojo.Order">
+        select * from `order` where order_number = #{orderNumber}
+    </select>
+
+    <!-- 添加订单 -->
+    <insert id="addOrder" parameterType="com.chaiyuqing.pojo.Order">
+        insert into `order` (order_number,customer_name,customer_phone,order_date,
+                             total_amount,status,payment_method,delivery_address,notes,created_time,updated_time)
+        values (#{orderNumber},#{customerName},#{customerPhone},#{orderDate},
+                #{totalAmount},#{status},#{paymentMethod},#{deliveryAddress},#{notes},now(),now())
+    </insert>
+
+    <!-- 修改订单（核心：不允许修改订单编号、创建时间） -->
+    <update id="updateOrder" parameterType="com.chaiyuqing.pojo.Order">
+        update `order` set
+                           customer_name = #{customerName},
+                           customer_phone = #{customerPhone},
+                           order_date = #{orderDate},
+                           total_amount = #{totalAmount},
+                           status = #{status},
+                           payment_method = #{paymentMethod},
+                           delivery_address = #{deliveryAddress},
+                           notes = #{notes},
+                           updated_time = now()
+        where order_id = #{orderId}
+    </update>
+
+    <!-- 逻辑删除：只把状态改为 已取消 -->
+    <update id="logicDeleteOrder" parameterType="int">
+        update `order` set status='已取消',updated_time=now() where order_id=#{orderId}
+    </update>
+
+</mapper>

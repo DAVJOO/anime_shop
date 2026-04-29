@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- namespace 必须对应你的 AnimeMapper 接口全路径 -->
+<mapper namespace="com.chaiyuqing.dao.AnimeMapper">
+
+    <!-- 查询所有动漫 -->
+    <select id="getAllAnimes" resultType="com.chaiyuqing.pojo.Anime">
+        select * from anime
+    </select>
+
+    <select id="queryAnimeByTitle" resultType="com.chaiyuqing.pojo.Anime">
+        select *
+        from anime
+        <where>
+            <if test="keyword != null and keyword != ''">
+                title like concat('%', #{keyword}, '%')
+            </if>
+        </where>
+        order by publish_time desc, id desc
+    </select>
+
+    <!-- 根据ID查询动漫 -->
+    <select id="getAnime" parameterType="int" resultType="com.chaiyuqing.pojo.Anime">
+        select * from anime where id = #{id}
+    </select>
+
+    <!-- 添加动漫 -->
+    <insert id="addAnime" parameterType="com.chaiyuqing.pojo.Anime">
+        insert into anime(title, publish_time, director, price, stock, cover_img)
+        values (#{title}, #{publishTime}, #{director}, #{price}, #{stock}, #{coverImg})
+    </insert>
+
+    <!-- 修改动漫 -->
+    <update id="updateAnime" parameterType="com.chaiyuqing.pojo.Anime">
+        update anime
+        set title = #{title},
+            publish_time = #{publishTime},
+            director = #{director},
+            price = #{price},
+            stock = #{stock},
+            cover_img = #{coverImg}
+        where id = #{id}
+    </update>
+
+    <update id="decreaseStockIfEnough">
+        update anime
+        set stock = stock - #{quantity}
+        where id = #{id}
+          and stock &gt;= #{quantity}
+    </update>
+
+    <update id="increaseStock">
+        update anime
+        set stock = stock + #{quantity}
+        where id = #{id}
+    </update>
+
+    <!-- 删除动漫 -->
+    <delete id="deleteAnime" parameterType="int">
+        delete from anime where id = #{id}
+    </delete>
+
+</mapper>

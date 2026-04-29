@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.chaiyuqing.dao.OrderItemMapper">
+
+    <insert id="addOrderItem" parameterType="com.chaiyuqing.pojo.OrderItem">
+        insert into order_item(
+            order_id, anime_id, anime_title, anime_price, quantity, subtotal, anime_cover
+        ) values (
+            #{orderId}, #{animeId}, #{animeTitle}, #{animePrice}, #{quantity}, #{subtotal}, #{animeCover}
+        )
+    </insert>
+
+    <select id="getItemsByOrderId" parameterType="int" resultType="com.chaiyuqing.pojo.OrderItem">
+        select id,
+               order_id as orderId,
+               anime_id as animeId,
+               anime_title as animeTitle,
+               anime_price as animePrice,
+               quantity,
+               subtotal,
+               anime_cover as animeCover
+        from order_item
+        where order_id = #{orderId}
+        order by id asc
+    </select>
+
+</mapper>

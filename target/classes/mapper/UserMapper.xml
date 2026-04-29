@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chaiyuqing.dao.UserMapper">
+
+    <!-- 注册：插入用户 -->
+    <insert id="addUser" parameterType="com.chaiyuqing.pojo.User">
+        INSERT INTO user(username, password, tel, email, delivery_addresses)
+        VALUES(#{username}, #{password}, #{tel}, #{email}, #{deliveryAddresses})
+    </insert>
+
+    <!-- 根据用户名查询（用于判断重复 + 登录） -->
+    <select id="findUserByUsername" resultType="com.chaiyuqing.pojo.User">
+        SELECT id, username, password, tel, email, delivery_addresses AS deliveryAddresses
+        FROM user
+        WHERE username = #{username}
+    </select>
+
+    <select id="findUserById" resultType="com.chaiyuqing.pojo.User">
+        SELECT id, username, password, tel, email, delivery_addresses AS deliveryAddresses
+        FROM user
+        WHERE id = #{id}
+    </select>
+
+    <!-- 登录：根据用户名 + 密码查询 -->
+    <select id="queryUserByUsernameAndPwd" resultType="com.chaiyuqing.pojo.User">
+        SELECT * FROM user WHERE username = #{username} AND password = #{password}
+    </select>
+
+    <update id="updateDeliveryAddresses">
+        UPDATE user
+        SET delivery_addresses = #{deliveryAddresses}
+        WHERE id = #{id}
+    </update>
+
+</mapper>
